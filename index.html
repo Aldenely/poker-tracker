@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <title>Poker Tracker</title>
+  <style>
+    :root {
+      --ink: #15202b;
+      --muted: #6b7785;
+      --line: #e1e7ed;
+      --paper: #f7f9fb;
+      --panel: #ffffff;
+      --navy: #111827;
+      --navy-soft: #24324a;
+      --blue: #315ec8;
+      --blue-soft: #e6edff;
+      --green: #198754;
+      --green-soft: #def6e8;
+      --red: #c74b53;
+      --red-soft: #ffe5e6;
+      --gold: #d28a25;
+      --gold-soft: #fff1d5;
+      --shadow: 0 18px 50px rgba(26, 39, 60, .08);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.45; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 244px minmax(0, 1fr); }
+    aside { background: var(--navy); color: #edf2fb; padding: 30px 20px; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 12px; margin: 0 10px 45px; }
+    .logo { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 13px; background: #e8c26d; color: var(--navy); font-size: 21px; font-weight: 900; }
+    .brand strong { display: block; font-size: 17px; letter-spacing: -.03em; }
+    .brand small { color: #9ba9be; font-size: 12px; }
+    nav { display: grid; gap: 8px; }
+    .nav-item { border: 0; background: transparent; color: #aab7c9; padding: 12px 14px; text-align: left; border-radius: 13px; display: flex; gap: 12px; align-items: center; font-weight: 650; }
+    .nav-item.active, .nav-item:hover { background: var(--navy-soft); color: #fff; }
+    .nav-icon { width: 20px; text-align: center; opacity: .9; }
+    .aside-bottom { margin-top: auto; padding: 16px 13px; border: 1px solid #34435b; border-radius: 16px; color: #b7c3d3; font-size: 12px; }
+    .aside-bottom strong { display: block; color: #f0f4fb; margin-bottom: 4px; font-size: 13px; }
+    main { min-width: 0; padding: 36px clamp(20px, 4vw, 60px) 60px; max-width: 1450px; width: 100%; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 28px; }
+    .eyebrow { margin: 0 0 7px; color: var(--blue); font-size: 12px; text-transform: uppercase; letter-spacing: .11em; font-weight: 800; }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.055em; line-height: 1.05; }
+    .subline { margin: 9px 0 0; color: var(--muted); }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+    .auth-box { display: flex; align-items: center; gap: 8px; padding: 5px 7px 5px 11px; border: 1px solid var(--line); background: #f3f6fb; border-radius: 12px; }
+    .auth-status { max-width: 205px; color: var(--muted); font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 14px; }
+    .btn:hover { border-color: #a9b9d4; background: #f6f8fc; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: white; }
+    .btn-primary:hover { background: #264ea9; border-color: #264ea9; }
+    .overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .metric { padding: 20px; min-height: 137px; position: relative; overflow: hidden; }
+    .metric::after { content: ""; position: absolute; width: 86px; height: 86px; border-radius: 50%; right: -25px; bottom: -35px; background: var(--blue-soft); opacity: .8; }
+    .metric:nth-child(2)::after { background: var(--gold-soft); }
+    .metric:nth-child(3)::after { background: var(--red-soft); }
+    .metric:nth-child(4)::after { background: var(--green-soft); }
+    .metric-label { color: var(--muted); font-size: 13px; font-weight: 750; }
+    .metric-value { margin: 13px 0 6px; font-size: clamp(23px, 3vw, 32px); letter-spacing: -.055em; font-weight: 800; position: relative; z-index: 1; }
+    .metric-note { color: var(--muted); font-size: 12px; position: relative; z-index: 1; }
+    .green { color: var(--green); } .red { color: var(--red); } .blue-text { color: var(--blue); } .gold { color: var(--gold); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .8fr); gap: 18px; align-items: start; }
+    .panel { padding: 22px; }
+    .panel-head { display: flex; justify-content: space-between; gap: 15px; align-items: center; margin-bottom: 18px; }
+    .panel-title { margin: 0; font-size: 18px; letter-spacing: -.03em; }
+    .panel-kicker { color: var(--muted); font-size: 13px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .field { display: grid; gap: 6px; }
+    .field-hint { color: var(--muted); font-size: 11px; margin-top: -2px; }
+    .field.full { grid-column: 1 / -1; }
+    label { color: #526070; font-size: 13px; font-weight: 750; }
+    input, select, textarea { width: 100%; border: 1px solid #d8e0e8; background: #fbfcfe; color: var(--ink); border-radius: 11px; padding: 11px 12px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49,94,200,.1); }
+    textarea { min-height: 64px; resize: vertical; }
+    .segmented { display: grid; grid-template-columns: repeat(2, 1fr); padding: 4px; border: 1px solid #d8e0e8; background: #f4f7fb; border-radius: 12px; gap: 4px; }
+    .type-option { border: 0; padding: 8px 5px; background: transparent; border-radius: 9px; color: var(--muted); font-size: 13px; font-weight: 750; }
+    .type-option.selected { background: white; color: var(--blue); box-shadow: 0 2px 8px rgba(22,42,78,.09); }
+    .form-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .filters input { max-width: 240px; padding: 9px 11px; }
+    .filters select { width: auto; min-width: 120px; padding: 9px 30px 9px 11px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 690px; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; text-align: left; padding: 10px 9px; border-bottom: 1px solid var(--line); }
+    td { padding: 13px 9px; border-bottom: 1px solid #edf0f4; font-size: 14px; vertical-align: middle; }
+    tbody tr:hover { background: #fbfcfe; }
+    .date { color: var(--muted); white-space: nowrap; }
+    .description { font-weight: 750; }
+    .account { color: var(--muted); font-size: 12px; }
+    .pill { display: inline-flex; border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 800; }
+    .pill-live { color: #74500d; background: var(--gold-soft); } .pill-online { color: #3152a1; background: var(--blue-soft); }
+    .amount { text-align: right; font-weight: 800; white-space: nowrap; }
+    .amount.win { color: var(--green); } .amount.loss { color: var(--red); } .amount.neutral { color: var(--muted); }
+    .row-actions { display: flex; justify-content: flex-end; gap: 6px; }
+    .icon-btn { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--muted); }
+    .icon-btn:hover { color: var(--blue); border-color: #9aadda; }
+    .empty { padding: 38px 18px; text-align: center; color: var(--muted); }
+    .empty strong { display: block; color: var(--ink); margin-bottom: 5px; }
+    .breakdown { display: grid; gap: 17px; }
+    .break-row { display: grid; gap: 7px; }
+    .break-label { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 700; }
+    .break-label span:last-child { color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .bar { height: 8px; border-radius: 99px; background: #edf0f4; overflow: hidden; }
+    .bar > div { height: 100%; border-radius: inherit; background: var(--blue); }
+    .mini-note { margin-top: 18px; padding: 13px; border-radius: 13px; background: #f3f6fb; color: var(--muted); font-size: 13px; }
+    .gold-note { background: #fff8e9; }
+    .toast { position: fixed; right: 22px; bottom: 22px; background: var(--navy); color: white; padding: 12px 15px; border-radius: 12px; box-shadow: var(--shadow); transform: translateY(20px); opacity: 0; pointer-events: none; transition: .2s; font-size: 14px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(8, 16, 30, .42); display: none; place-items: center; padding: 20px; z-index: 5; }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(530px, 100%); background: white; border-radius: 20px; padding: 22px; box-shadow: 0 25px 80px rgba(5, 15, 30, .3); }
+    .modal p { color: var(--muted); margin-top: 5px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    @media (max-width: 1050px) { .shell { grid-template-columns: 78px minmax(0,1fr); } aside { padding: 25px 10px; } .brand { justify-content: center; margin: 0 0 36px; } .brand div, .nav-item span:not(.nav-icon), .aside-bottom { display: none; } .nav-item { justify-content: center; padding: 13px 8px; } .overview { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width: 720px) { .shell { display: block; } aside { padding: 12px 14px; flex-direction: row; align-items: center; gap: 12px; } .brand { margin: 0 auto 0 0; } .brand div, .nav-item span:not(.nav-icon) { display: none; } nav { display: flex; gap: 3px; } .nav-item { padding: 10px; } .aside-bottom { display: none; } main { padding: 25px 14px 45px; } .topbar { display: block; } .actions { justify-content: flex-start; margin-top: 18px; } .overview { gap: 10px; } .metric { padding: 15px; min-height: 125px; } .metric-value { font-size: 24px; } .layout { grid-template-columns: 1fr; } .panel { padding: 16px; } .form-grid { grid-template-columns: 1fr; } .field.full { grid-column: auto; } .filters input { max-width: none; flex: 1; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="logo">♠</div><div><strong>Poker Tracker</strong><small>sessions, in view</small></div></div>
+      <nav>
+        <button class="nav-item active" type="button"><span class="nav-icon">⌂</span><span>Overview</span></button>
+        <button class="nav-item" type="button" id="jumpSessions"><span class="nav-icon">♣</span><span>Sessions</span></button>
+        <button class="nav-item" type="button" id="jumpAdd"><span class="nav-icon">＋</span><span>Add session</span></button>
+      </nav>
+      <div class="aside-bottom"><strong>Private by default</strong>Sign in with Google to sync your poker sessions across devices.</div>
+    </aside>
+    <main>
+      <div class="topbar">
+        <div><p class="eyebrow">Monthly P&amp;L</p><h1 id="monthTitle">December 2026</h1><p class="subline">A clear little picture of how your sessions are going.</p></div>
+        <div class="actions"><div class="auth-box"><span class="auth-status" id="authStatus">Sign in to sync</span><button class="btn" id="signInBtn" type="button">Sign in with Google</button></div><button class="btn" id="exportBtn" type="button">Export CSV</button><button class="btn" id="backupBtn" type="button">Backup data</button><button class="btn" id="restoreTopBtn" type="button">Restore backup</button><button class="btn btn-primary" id="addTopBtn" type="button">＋ Add session</button></div>
+      </div>
+      <section class="overview" aria-label="Monthly poker summary">
+        <article class="card metric"><div class="metric-label">Net P&amp;L</div><div class="metric-value" id="netValue">₱0</div><div class="metric-note" id="netNote">No sessions logged yet</div></article>
+        <article class="card metric"><div class="metric-label">Total cash in</div><div class="metric-value gold" id="cashInValue">₱0</div><div class="metric-note" id="cashInNote">Buy-ins this month</div></article>
+        <article class="card metric"><div class="metric-label">Total cash out</div><div class="metric-value blue-text" id="cashOutValue">₱0</div><div class="metric-note" id="cashOutNote">Cash-outs this month</div></article>
+        <article class="card metric"><div class="metric-label">Win rate</div><div class="metric-value green" id="winRateValue">0%</div><div class="metric-note" id="winRateNote">0 winning sessions</div></article>
+      </section>
+      <div class="layout">
+        <div class="left-column">
+          <section class="card panel" id="addPanel">
+            <div class="panel-head"><div><h2 class="panel-title" id="formTitle">Add a poker session</h2><div class="panel-kicker">Enter the result after each live or online session.</div></div></div>
+            <form id="sessionForm">
+              <div class="form-grid">
+                <div class="field"><label>Played at</label><div class="segmented"><button type="button" class="type-option selected" data-format="live">Live</button><button type="button" class="type-option" data-format="online">Online</button></div><input type="hidden" id="format" value="live"></div>
+                <div class="field"><label for="date">Date</label><input id="date" type="date" required /></div>
+                <div class="field"><label for="game">Game / blinds</label><input id="game" placeholder="e.g. NLH 5/10" required /></div>
+                <div class="field"><label for="location">Room / platform <span style="font-weight:500;color:var(--muted)">(optional)</span></label><input id="location" placeholder="e.g. Metro Card Club, GGPoker" /></div>
+                <div class="field"><label for="cashIn">Cash in / buy-in</label><input id="cashIn" type="number" min="0" step="0.01" placeholder="0.00" required /></div>
+                <div class="field"><label for="cashOut">Cash out</label><input id="cashOut" type="number" min="0" step="0.01" placeholder="0.00" required /></div>
+                <div class="field full"><label for="notes">Notes <span style="font-weight:500;color:var(--muted)">(optional)</span></label><textarea id="notes" placeholder="Anything you want to remember about this session"></textarea></div>
+              </div>
+              <div class="form-foot"><button class="btn" type="button" id="cancelEdit" hidden>Cancel edit</button><button class="btn btn-primary" id="saveBtn" type="submit">Save session</button></div>
+            </form>
+          </section>
+          <section class="card panel" id="sessionsPanel" style="margin-top:18px">
+            <div class="panel-head"><div><h2 class="panel-title">Poker sessions</h2><div class="panel-kicker" id="sessionCount">0 sessions shown</div></div><input id="monthPicker" type="month" aria-label="Choose month" style="width:auto;padding:8px 10px" /></div>
+            <div class="filters"><input id="search" placeholder="Search sessions..." aria-label="Search sessions" /><select id="resultFilter" aria-label="Filter by result"><option value="all">All results</option><option value="win">Winning sessions</option><option value="loss">Losing sessions</option><option value="even">Even sessions</option></select><select id="formatFilter" aria-label="Filter by format"><option value="all">Live + online</option><option value="live">Live only</option><option value="online">Online only</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>Date</th><th>Session</th><th>Where</th><th style="text-align:right">Cash in</th><th style="text-align:right">Cash out</th><th style="text-align:right">P&amp;L</th><th></th></tr></thead><tbody id="sessionRows"></tbody></table><div class="empty" id="emptyState"><strong>No poker sessions yet</strong>Add your first live or online session above.</div></div>
+          </section>
+        </div>
+        <div class="right-column">
+          <section class="card panel"><div class="panel-head"><div><h2 class="panel-title">By room / platform</h2><div class="panel-kicker">Where your results are coming from</div></div></div><div class="breakdown" id="venueBreakdown"></div><div class="mini-note" id="breakdownNote">Add a session to see your results by location.</div></section>
+          <section class="card panel" style="margin-top:18px"><div class="panel-head"><div><h2 class="panel-title">Quick read</h2><div class="panel-kicker">Your month at a glance</div></div></div><div class="mini-note gold-note" id="quickRead">Your first session will appear here.</div></section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop" id="importModal"><div class="modal"><h2 class="panel-title">Restore a backup</h2><p>Choose a Poker Tracker JSON backup from your computer. It will add those sessions to your account.</p><input type="file" id="backupFile" accept="application/json,.json" /><div class="modal-actions"><button class="btn" id="closeModal" type="button">Cancel</button><button class="btn btn-primary" id="restoreBtn" type="button">Restore backup</button></div></div></div>
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: 'AIzaSyB_iqN07cTYRWho4se3bdtUD0RtvDVnsgg',
+      authDomain: 'pocket-ledger-cc0e1.firebaseapp.com',
+      projectId: 'pocket-ledger-cc0e1',
+      storageBucket: 'pocket-ledger-cc0e1.firebasestorage.app',
+      messagingSenderId: '376928840401',
+      appId: '1:376928840401:web:6136516704a57522d6b3f0'
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const STORAGE_KEY = 'poker-tracker-sessions-cache-v1';
+    let sessions = [];
+    let currentUser = null;
+    let editingId = null;
+    let selectedMonth = new Date().toISOString().slice(0, 7);
+    const $ = (id) => document.getElementById(id);
+    const peso = (n) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 2 }).format(Number(n) || 0);
+    const monthName = (m) => new Date(m + '-01T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    function userSessions() { return db.collection('users').doc(currentUser.uid).collection('pokerSessions'); }
+    function cacheSessions() { if (currentUser) localStorage.setItem(STORAGE_KEY + '-' + currentUser.uid, JSON.stringify(sessions)); }
+    async function loadCloudSessions() { const snapshot = await userSessions().orderBy('date', 'desc').get(); sessions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })); cacheSessions(); render(); }
+    function updateAuthUI() { $('authStatus').textContent = currentUser ? 'Synced as ' + (currentUser.email || 'Google user') : 'Sign in to sync across devices'; $('signInBtn').textContent = currentUser ? 'Sign out' : 'Sign in with Google'; }
+    auth.onAuthStateChanged(async user => { currentUser = user; updateAuthUI(); sessions = []; render(); if (!user) return; try { await loadCloudSessions(); showToast('Your synced poker tracker is ready'); } catch (error) { console.error(error); showToast('Could not load your synced sessions'); } });
+    function showToast(message) { const t = $('toast'); t.textContent = message; t.classList.add('show'); clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => t.classList.remove('show'), 2600); }
+    function netOf(s) { return Number(s.cashOut || 0) - Number(s.cashIn || 0); }
+    function visibleSessions() { const query = $('search').value.trim().toLowerCase(); const result = $('resultFilter').value; const format = $('formatFilter').value; return sessions.filter(s => { const net = netOf(s); return s.date.startsWith(selectedMonth) && (result === 'all' || (result === 'win' && net > 0) || (result === 'loss' && net < 0) || (result === 'even' && net === 0)) && (format === 'all' || s.format === format) && (!query || [s.game, s.location, s.format, s.notes].join(' ').toLowerCase().includes(query)); }).sort((a,b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt); }
+    function monthlySessions() { return sessions.filter(s => s.date.startsWith(selectedMonth)); }
+    function sum(arr, key) { return arr.reduce((total, s) => total + Number(s[key] || 0), 0); }
+    function render() { $('monthTitle').textContent = monthName(selectedMonth); $('monthPicker').value = selectedMonth; const month = monthlySessions(); const cashIn = sum(month, 'cashIn'); const cashOut = sum(month, 'cashOut'); const net = cashOut - cashIn; const wins = month.filter(s => netOf(s) > 0).length; $('netValue').textContent = (net > 0 ? '+' : net < 0 ? '−' : '') + peso(Math.abs(net)); $('netValue').className = 'metric-value ' + (net > 0 ? 'green' : net < 0 ? 'red' : ''); $('netNote').textContent = month.length ? month.length + ' session' + (month.length === 1 ? '' : 's') + ' logged' : 'No sessions logged yet'; $('cashInValue').textContent = peso(cashIn); $('cashInNote').textContent = month.length ? 'Across ' + month.length + ' session' + (month.length === 1 ? '' : 's') : 'Buy-ins this month'; $('cashOutValue').textContent = peso(cashOut); $('cashOutNote').textContent = 'Cash-outs this month'; $('winRateValue').textContent = month.length ? Math.round(wins / month.length * 100) + '%' : '0%'; $('winRateNote').textContent = wins + ' winning session' + (wins === 1 ? '' : 's'); renderRows(); renderVenueBreakdown(month); renderQuickRead(month, net); }
+    function renderRows() { const rows = visibleSessions(); $('sessionCount').textContent = rows.length + ' session' + (rows.length === 1 ? '' : 's') + ' shown'; $('emptyState').style.display = rows.length ? 'none' : 'block'; $('sessionRows').innerHTML = rows.map(s => { const net = netOf(s); const resultClass = net > 0 ? 'win' : net < 0 ? 'loss' : 'neutral'; const resultText = net > 0 ? '+' + peso(net) : net < 0 ? '−' + peso(Math.abs(net)) : peso(0); return `<tr><td class="date">${formatDate(s.date)}</td><td><div class="description">${escapeHtml(s.game)}</div><div class="account"><span class="pill pill-${escapeAttr(s.format)}">${s.format === 'online' ? 'Online' : 'Live'}</span></div></td><td><div>${escapeHtml(s.location || 'Not specified')}</div>${s.notes ? `<div class="account">${escapeHtml(s.notes)}</div>` : ''}</td><td class="amount">${peso(s.cashIn)}</td><td class="amount">${peso(s.cashOut)}</td><td class="amount ${resultClass}">${resultText}</td><td><div class="row-actions"><button class="icon-btn" title="Edit" aria-label="Edit ${escapeAttr(s.game)}" onclick="editSession('${s.id}')">✎</button><button class="icon-btn" title="Delete" aria-label="Delete ${escapeAttr(s.game)}" onclick="deleteSession('${s.id}')">×</button></div></td></tr>`; }).join(''); }
+    function renderVenueBreakdown(month) { const byVenue = {}; month.forEach(s => { const key = s.location || 'Not specified'; byVenue[key] = (byVenue[key] || 0) + netOf(s); }); const list = Object.entries(byVenue).sort((a,b) => Math.abs(b[1]) - Math.abs(a[1])); const max = Math.max(...list.map(([, value]) => Math.abs(value)), 1); $('venueBreakdown').innerHTML = list.length ? list.slice(0, 6).map(([name, value]) => `<div class="break-row"><div class="break-label"><span>${escapeHtml(name)}</span><span class="${value >= 0 ? 'green' : 'red'}">${value >= 0 ? '+' : '−'}${peso(Math.abs(value))}</span></div><div class="bar"><div style="width:${Math.max(5, Math.abs(value) / max * 100)}%;background:${value >= 0 ? 'var(--green)' : 'var(--red)'}"></div></div></div>`).join('') : '<div class="empty" style="padding:18px 0">No sessions this month yet.</div>'; $('breakdownNote').textContent = list.length ? 'Grouped by the room or platform you entered.' : 'Add a session to see your results by location.'; }
+    function renderQuickRead(month, net) { if (!month.length) { $('quickRead').textContent = 'Your first session will appear here.'; return; } const best = [...month].sort((a,b) => netOf(b) - netOf(a))[0]; const worst = [...month].sort((a,b) => netOf(a) - netOf(b))[0]; $('quickRead').innerHTML = `Best session: <strong>${escapeHtml(best.game)}</strong> at ${escapeHtml(best.location || 'an unspecified location')} (${netOf(best) >= 0 ? '+' : '−'}${peso(Math.abs(netOf(best)))}).<br><br>Biggest swing: <strong>${escapeHtml(worst.game)}</strong> (${netOf(worst) >= 0 ? '+' : '−'}${peso(Math.abs(netOf(worst)))}).`; }
+    function formatDate(date) { return new Date(date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function escapeAttr(s) { return escapeHtml(s).replace(/`/g, '&#96;'); }
+    function resetForm() { editingId = null; $('sessionForm').reset(); $('date').value = new Date().toISOString().slice(0,10); $('format').value = 'live'; document.querySelectorAll('.type-option').forEach((b,i) => b.classList.toggle('selected', i === 0)); $('formTitle').textContent = 'Add a poker session'; $('saveBtn').textContent = 'Save session'; $('cancelEdit').hidden = true; }
+    function editSession(id) { const s = sessions.find(x => x.id === id); if (!s) return; editingId = id; $('date').value = s.date; $('format').value = s.format || 'live'; $('game').value = s.game; $('location').value = s.location || ''; $('cashIn').value = s.cashIn; $('cashOut').value = s.cashOut; $('notes').value = s.notes || ''; document.querySelectorAll('.type-option').forEach(b => b.classList.toggle('selected', b.dataset.format === $('format').value)); $('formTitle').textContent = 'Edit poker session'; $('saveBtn').textContent = 'Update session'; $('cancelEdit').hidden = false; $('addPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    async function deleteSession(id) { const s = sessions.find(x => x.id === id); if (!s || !confirm('Delete this poker session?')) return; if (!currentUser) return showToast('Sign in with Google first'); try { await userSessions().doc(id).delete(); sessions = sessions.filter(x => x.id !== id); cacheSessions(); render(); showToast('Session deleted'); } catch (error) { console.error(error); showToast('Could not delete session'); } }
+    window.editSession = editSession; window.deleteSession = deleteSession;
+    document.querySelectorAll('.type-option').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.type-option').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); $('format').value = btn.dataset.format; }));
+    $('sessionForm').addEventListener('submit', async e => { e.preventDefault(); if (!currentUser) return showToast('Sign in with Google before saving'); const wasEditing = Boolean(editingId); const item = { id: editingId || crypto.randomUUID(), date: $('date').value, format: $('format').value, game: $('game').value.trim(), location: $('location').value.trim(), cashIn: Number($('cashIn').value), cashOut: Number($('cashOut').value), notes: $('notes').value.trim(), createdAt: editingId ? (sessions.find(s => s.id === editingId)?.createdAt || Date.now()) : Date.now() }; if (!item.date || !item.game || !Number.isFinite(item.cashIn) || !Number.isFinite(item.cashOut) || item.cashIn < 0 || item.cashOut < 0) return showToast('Please complete the session details'); try { await userSessions().doc(item.id).set(item); if (wasEditing) sessions = sessions.map(s => s.id === item.id ? item : s); else sessions.push(item); cacheSessions(); selectedMonth = item.date.slice(0,7); resetForm(); render(); showToast(wasEditing ? 'Session updated' : 'Session saved'); } catch (error) { console.error(error); showToast('Could not save session'); } });
+    $('cancelEdit').addEventListener('click', resetForm); $('monthPicker').addEventListener('change', e => { selectedMonth = e.target.value; render(); }); ['search','resultFilter','formatFilter'].forEach(id => $(id).addEventListener('input', renderRows));
+    $('addTopBtn').addEventListener('click', () => { resetForm(); $('addPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('game').focus(); }); $('jumpAdd').addEventListener('click', () => $('addTopBtn').click()); $('jumpSessions').addEventListener('click', () => $('sessionsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    $('exportBtn').addEventListener('click', () => { const header = ['Date','Format','Game / Blinds','Room / Platform','Cash In','Cash Out','P&L','Notes']; const body = sessions.map(s => [s.date,s.format,s.game,s.location,s.cashIn,s.cashOut,netOf(s),s.notes].map(csv).join(',')); download([header.join(','), ...body].join('\n'), 'poker-tracker-' + new Date().toISOString().slice(0,10) + '.csv', 'text/csv'); showToast('CSV exported'); });
+    $('backupBtn').addEventListener('click', () => { download(JSON.stringify({ app: 'Poker Tracker', version: 1, exportedAt: new Date().toISOString(), sessions }, null, 2), 'poker-tracker-backup.json', 'application/json'); showToast('Backup downloaded'); });
+    function csv(v) { return '"' + String(v ?? '').replace(/"/g, '""') + '"'; } function download(content, name, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 300); }
+    $('restoreTopBtn').addEventListener('click', () => $('importModal').classList.add('open')); $('closeModal').addEventListener('click', () => $('importModal').classList.remove('open')); $('restoreBtn').addEventListener('click', async () => { const file = $('backupFile').files[0]; if (!file) return showToast('Choose a JSON backup first'); if (!currentUser) return showToast('Sign in with Google before restoring'); const reader = new FileReader(); reader.onload = async () => { try { const data = JSON.parse(reader.result); if (!Array.isArray(data.sessions)) throw new Error(); const batch = db.batch(); data.sessions.forEach(item => batch.set(userSessions().doc(item.id || crypto.randomUUID()), item)); await batch.commit(); await loadCloudSessions(); $('importModal').classList.remove('open'); showToast('Backup restored'); } catch (error) { console.error(error); showToast('That backup could not be restored'); } }; reader.readAsText(file); });
+    $('signInBtn').addEventListener('click', async () => { try { if (currentUser) await auth.signOut(); else await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); } catch (error) { console.error(error); showToast('Google sign-in was cancelled or failed'); } });
+    $('date').value = new Date().toISOString().slice(0,10); updateAuthUI(); render();
+  </script>
+</body>
+</html>
